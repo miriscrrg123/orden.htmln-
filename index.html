@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrdenLab502 - Ejercicio de Depuración</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 15px; }
+        .box { max-width: 720px; margin: auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+        h2 { margin-top: 0; color: #0f172a; }
+        .grid { display: grid; grid-template-columns: 2fr 1fr auto; gap: 10px; margin-bottom: 12px; }
+        @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+        input { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 5px; box-sizing: border-box; font-size: 13px; }
+        button { padding: 9px 14px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; color: #fff; background: #0284c7; font-size: 13px; }
+        .item { display: flex; justify-content: space-between; align-items: center; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-top: 8px; background: #f8fafc; }
+        .resumen { margin-top: 14px; padding: 10px; background: #e2e8f0; border-radius: 6px; font-weight: bold; text-align: right; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h2>🛠️ OrdenLab502: Control de Órdenes</h2>
+    <div class="grid">
+        <input type="text" id="txtOrden" placeholder="Descripción de la orden o servicio">
+        <input type="number" id="numCosto" placeholder="Costo ($)" step="0.5">
+        <button onclick="agregarOrden()">+ Agregar</button>
+    </div>
+    <div id="listaOrdenes"></div>
+    <div class="resumen">
+        Total Acumulado: $<span id="totalOrdenes">0.00</span>
+    </div>
+</div>
+<script>
+    function obtenerOrdenes() {
+        return JSON.parse(localStorage.getItem("ordenes502")) || [];
+    }
+    function guardarOrdenes(lista) {
+        localStorage.setItem("ordenes502", JSON.stringify(lista));
+    }
+    function agregarOrden() {
+        const descripcion = document.getElementById("txtOrden").value.trim();
+        const costo = Number(document.getElementById("numCosto").value);
+        if (!descripcion || isNaN(costo) || costo <= 0) {
+            alert("Ingresa una descripción y un costo válido.");
+            return;
+        }
+        const lista = obtenerOrdenes();
+        lista.push({ id: Date.now(), descripcion, costo });
+        guardarOrdenes(lista);
+        document.getElementById("txtOrden").value = "";
+        document.getElementById("numCosto").value = "";
+        renderizar();
+    }
+    function eliminarOrden(id) {
+        const filtradas = obtenerOrdenes().filter(o => o.id !== id);
+        guardarOrdenes(filtradas);
+        renderizar();
+    }
+    function renderizar() {
+        const lista = obtenerOrdenes();
+        const contenedor = document.getElementById("listaOrdenes");
+        contenedor.innerHTML = "";
+        let suma = 0;
+        lista.forEach(o => {
+            suma += Number(o.costo);
+            contenedor.innerHTML += `
+                <div class="item">
+                    <span><strong>${o.descripcion}</strong> — $${Number(o.costo).toFixed(2)}</span>
+                    <button style="background:#dc2626; padding:5px 9px; font-size:11px;" onclick="eliminarOrden(${o.id})">X</button>
+                </div>`;
+        });
+        document.getElementById("totalOrdenes").innerText = suma.toFixed(2);
+    }
+    renderizar();
+</script>
+</body>
+</html>
